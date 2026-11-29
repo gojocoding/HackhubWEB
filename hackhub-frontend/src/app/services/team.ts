@@ -7,7 +7,7 @@ import { Observable } from 'rxjs';
 })
 export class TeamService {
 
-  private apiUrl = 'http://localhost:8080/api/teams';
+  private apiUrl = '/api/teams';
 
   constructor(private http: HttpClient) {}
 

@@ -7,7 +7,7 @@ import {Observable} from 'rxjs';
 })
 export class HackathonService {
 
-  private apiUrl = 'http://localhost:8080/api/hackathons';
+  private apiUrl = '/api/hackathons';
 
   constructor(private http: HttpClient) {
   }
