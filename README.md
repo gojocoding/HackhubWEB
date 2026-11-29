@@ -234,9 +234,17 @@ Il Frontend utilizza l'interpolazione standard di Angular per visualizzare i dat
 
 Sono state effettuate verifiche manuali utilizzando payload HTML e JavaScript nei campi di input e controllando il comportamento della loro visualizzazione nell'interfaccia.
 
-<h3>7.3 CORS</h3>
+<h3>7.3 CORS e gestione della comunicazione tramite proxy</h3>
 
-È stata configurata una policy CORS per consentire la comunicazione tra il Backend e il Frontend durante lo sviluppo locale, limitando l'origine, i metodi HTTP e gli header ammessi.
+Durante lo sviluppo locale, la comunicazione tra Frontend Angular e Backend Spring Boot viene gestita attraverso un proxy configurato nel file `proxy.conf.json`.
+
+Il proxy intercetta le richieste dirette ai percorsi `/api/` e le inoltra al Backend, in esecuzione sulla porta 8080.
+
+I servizi Angular utilizzano indirizzi relativi, evitando così richieste cross-origin dirette dal browser.
+
+Di conseguenza, la configurazione CORS è stata rimossa dal Backend per l'ambiente di sviluppo locale.
+
+Il proxy non sostituisce i meccanismi di autenticazione e autorizzazione, che continuano a essere gestiti da Spring Security attraverso JWT e ruoli utente.
 
 <h3>7.4 Protezione degli endpoint</h3>
 
