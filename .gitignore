@@ -40,6 +40,8 @@ buildNumber.properties
 
 .idea/
 
+.env
+
 ### NetBeans ###
 /nbproject/private/
 /nbbuild/
