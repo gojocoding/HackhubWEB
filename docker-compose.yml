@@ -25,10 +25,10 @@ services:
     container_name: hackhub-backend
     restart: unless-stopped
     environment:
-      DB_URL: jdbc:mysql://database:3306/${MYSQL_DATABASE}?useSSL=false&serverTimezone=UTC
+      DB_URL: jdbc:mysql://database:3306/${MYSQL_DATABASE}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
       DB_USERNAME: ${MYSQL_USER}
       DB_PASSWORD: ${MYSQL_PASSWORD}
-      SPRING_SECURITY_JWT_SECRET_BASE64: ${SPRING_SECURITY_JWT_SECRET_BASE64}
+      JWT_SECRET_BASE64: ${JWT_SECRET_BASE64}
     depends_on:
       database:
         condition: service_healthy
