@@ -1,4 +1,5 @@
-name: HackHub CI
+
+name: HackHub CI/CD Pipeline
 
 on:
   push:
@@ -7,9 +8,26 @@ on:
     branches: [ "main" ]
 
 jobs:
-  backend-build:
-    name: Backend - Java 21
+  # 1. Build backend
+  backend:
+    name: Build Backend
     runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_DATABASE: hackhub_test_db
+          MYSQL_USER: test_user
+          MYSQL_PASSWORD: test_password
+          MYSQL_ROOT_PASSWORD: test_root_password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -ptest_root_password"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
 
     steps:
       - name: Checkout repository
@@ -23,10 +41,16 @@ jobs:
           cache: maven
 
       - name: Build and test backend
+        env:
+          DB_URL: jdbc:mysql://localhost:3306/hackhub_test_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+          DB_USERNAME: test_user
+          DB_PASSWORD: test_password
+          JWT_SECRET_BASE64: MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTIzNDU2Nzg5MDE=
         run: mvn clean verify
 
-  frontend-build:
-    name: Frontend - Angular
+  # 2. Build frontend
+  frontend:
+    name: Build Frontend
     runs-on: ubuntu-latest
 
     steps:
@@ -38,10 +62,55 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Install dependencies
+      - name: Install frontend dependencies
         working-directory: hackhub-frontend
         run: npm install
 
       - name: Build frontend
         working-directory: hackhub-frontend
         run: npm run build
+
+  # 3. Build and publish Docker images
+  docker:
+    name: Build and Push Docker Images
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and push backend
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          push: true
+          tags: |
+            ghcr.io/gojocoding/hackhub-backend:latest
+            ghcr.io/gojocoding/hackhub-backend:${{ github.sha }}
+
+      - name: Build and push frontend
+        uses: docker/build-push-action@v6
+        with:
+          context: ./hackhub-frontend
+          file: ./hackhub-frontend/Dockerfile
+          push: true
+          tags: |
+            ghcr.io/gojocoding/hackhub-frontend:latest
+            ghcr.io/gojocoding/hackhub-frontend:${{ github.sha }}
