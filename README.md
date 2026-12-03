@@ -1,336 +1,516 @@
-<h1>HackHub – Relazione tecnica del progetto</h1>
+# HackHub – Relazione tecnica del progetto
 
-<h3>1. Introduzione</h3>
+## 1. Introduzione
 
-HackHub è una piattaforma web full-stack progettata per la gestione degli hackathon e delle attività collaborative associate.
+HackHub è una piattaforma web full-stack progettata per facilitare la gestione e la partecipazione agli hackathon. L'applicazione consente agli utenti di accedere alla piattaforma, consultare le competizioni disponibili, partecipare agli eventi e gestire le attività legate ai team.
 
-L'applicazione nasce con l'obiettivo di centralizzare alcune delle principali operazioni legate all'organizzazione degli hackathon, offrendo un'interfaccia intuitiva e distinguendo le funzionalità disponibili in base al ruolo dell'utente.
+Il progetto è stato sviluppato adottando un'architettura client-server, con una netta separazione tra frontend e backend. Questa organizzazione permette di mantenere indipendenti la gestione dell'interfaccia utente e la logica applicativa, facilitando la manutenzione e l'evoluzione del sistema.
 
-Il sistema consente la registrazione e l'autenticazione degli utenti, la consultazione degli hackathon, la creazione di nuove competizioni da parte degli amministratori e la creazione di team da parte degli utenti registrati.
+### 1.1 Funzionalità principali
 
-Il progetto è stato sviluppato adottando un'architettura client-server, con separazione tra Frontend e Backend, comunicanti attraverso API REST.
+- **Autenticazione utenti:** registrazione e accesso attraverso un sistema basato su JWT.
+- **Gestione Hackathon:** consultazione e gestione delle competizioni disponibili.
+- **Partecipazione:** possibilità per gli utenti di partecipare agli hackathon.
+- **Gestione Team:** funzionalità dedicate alla creazione e alla gestione dei gruppi di partecipanti.
+- **Sicurezza:** protezione delle risorse attraverso Spring Security e autenticazione basata su token.
+- **Comunicazione REST:** scambio di dati tra frontend e backend attraverso API REST.
 
-<h2>2. Tecnologie utilizzate</h2>
+## 2. Architettura del sistema
 
-Il progetto utilizza uno stack tecnologico basato su Java e Spring Boot per il Backend e Angular per il Frontend.
+HackHub adotta un'architettura full-stack a tre livelli logici, composta da frontend, backend e database.
 
-<h3>Backend</h3>
+La comunicazione tra i componenti avviene attraverso richieste HTTP e API REST, con dati scambiati in formato JSON.
 
-Java 21
+### 2.1 Stack tecnologico
 
-Spring Boot 3.2.4
+**Frontend**
+- Angular 22.
+- TypeScript.
+- HTML e SCSS.
+- Bootstrap.
+- Nginx per la distribuzione dell'applicazione compilata.
 
-Spring Security
+**Backend**
+- Java 21.
+- Spring Boot 3.2.4.
+- Spring Web.
+- Spring Security.
+- Spring Data JPA.
+- Spring Validation.
+- Maven.
+- JJWT per la gestione dei token JWT.
 
-Spring Data JPA
+**Database**
+- MySQL 8.
+- Hibernate e Spring Data JPA per la persistenza dei dati.
 
-Hibernate ORM
+**Containerizzazione e automazione**
+- Docker.
+- Docker Compose.
+- GitHub Actions.
+- GitHub Container Registry (GHCR).
 
-Maven
+### 2.2 Architettura applicativa
 
-JWT (JSON Web Token)
+Il sistema è organizzato secondo il seguente flusso:
 
-BCrypt
+1. L'utente accede all'applicazione tramite browser.
+2. Nginx distribuisce i file statici generati dalla build Angular.
+3. Il frontend invia richieste HTTP al backend attraverso gli endpoint REST.
+4. Spring Boot riceve le richieste e applica la logica applicativa.
+5. Spring Security verifica l'autenticazione e autorizza l'accesso alle risorse protette.
+6. Il backend utilizza Spring Data JPA e Hibernate per interagire con MySQL.
+7. I dati vengono restituiti al frontend in formato JSON.
 
-<h3>Frontend</h3>
+### 2.3 Diagramma dell'architettura
 
-Angular 22
+```mermaid
+flowchart TD
+    A["Utente / Browser"] --> B["Frontend Angular"]
+    B --> C["Nginx"]
+    C -->|"Richieste /api"| D["Backend Spring Boot"]
+    D --> E["Spring Security / JWT"]
+    E --> F["Controller"]
+    F --> G["Service"]
+    G --> H["Repository / JPA"]
+    H --> I[("Database MySQL 8")]
+    I --> H
+    H --> G
+    G --> F
+    F --> B
+```
 
-TypeScript
+## 3. Scelte progettuali
 
-HTML5
+### 3.1 Backend – Layered Architecture
 
-CSS3
+Il backend Java segue un'architettura a livelli, con l'obiettivo di separare le responsabilità e rendere il codice più organizzato, manutenibile e facilmente estendibile.
 
-Angular Router
+I principali livelli sono:
 
-Angular HttpClient
+- **Controller:** gestiscono le richieste HTTP in ingresso e restituiscono le risposte al client.
+- **Service:** contengono la logica applicativa e le regole di business.
+- **Repository:** gestiscono l'accesso ai dati attraverso Spring Data JPA.
+- **Entity:** rappresentano le entità persistenti e la loro mappatura sulle tabelle del database.
+- **Security:** contiene la configurazione di Spring Security e i componenti dedicati all'autenticazione JWT.
+- **DTO e Validation:** permettono di definire i dati scambiati attraverso le API e di verificarne la correttezza.
 
-<h3>Database</h3>
+Questa suddivisione evita di concentrare tutta la logica nei controller e favorisce il riutilizzo dei componenti.
 
-MySQL
+### 3.2 Frontend – Angular
 
-Persistenza relazionale tramite Spring Data JPA e Hibernate.
+Il frontend è sviluppato utilizzando Angular e segue il modello Single Page Application (SPA).
 
-<h2>3. Architettura del sistema</h2>
-
-HackHub adotta un'architettura a livelli (Layered Architecture) per il Backend e un'architettura basata su componenti e servizi per il Frontend.
-
-I due livelli applicativi comunicano tramite richieste HTTP verso endpoint REST.
-
-<h3>3.1 Backend – Spring Boot</h3>
-
-Il Backend è responsabile della gestione della logica applicativa, della persistenza dei dati e della sicurezza delle operazioni.
-
-La struttura segue una separazione delle responsabilità:
-
-Controller: ricevono le richieste HTTP, gestiscono i parametri e restituiscono le risposte al client.
-
-Service: contengono la logica di business e coordinano le operazioni applicative.
-
-Repository: gestiscono l'accesso al database attraverso Spring Data JPA.
-
-Entity: rappresentano le entità del dominio e definiscono la mappatura tra oggetti Java e tabelle relazionali.
-
-Security: contiene la configurazione di Spring Security, la gestione dei ruoli e il filtro per la verifica dei token JWT.
-
-Questa organizzazione permette di mantenere separata la logica di presentazione dalla logica applicativa e dall'accesso ai dati.
-
-<h3>3.2 Frontend – Angular</h3>
-
-Il Frontend è sviluppato utilizzando Angular e segue il paradigma Single Page Application (SPA).
-
-L'interfaccia è organizzata in componenti, pagine e servizi, con una gestione centralizzata della navigazione e della comunicazione con il Backend.
+L'applicazione è organizzata in componenti, servizi e modelli, in modo da separare la presentazione dei dati dalla gestione della comunicazione con il backend.
 
 I principali elementi architetturali sono:
 
-Components: gestiscono le diverse schermate dell'applicazione e la relativa interazione con l'utente.
+- **Components:** gestiscono le schermate e gli elementi dell'interfaccia.
+- **Services:** centralizzano le chiamate HTTP verso le API REST.
+- **Models:** definiscono la struttura e la tipizzazione dei dati.
+- **Guards:** controllano l'accesso alle rotte protette.
+- **Interceptors:** gestiscono centralmente le richieste HTTP e l'inserimento del token di autenticazione, dove previsto.
 
-Services: si occupano della comunicazione HTTP con le API REST del Backend.
+### 3.3 Database e persistenza
 
-Routing: gestisce la navigazione tra Homepage, Login, Registrazione e area Hackathon.
+Il database utilizzato è MySQL 8, scelto per la gestione relazionale dei dati e l'integrazione con l'ecosistema Spring.
 
-Guards: proteggono le rotte riservate agli utenti autenticati, verificando la presenza e la validità temporale del token.
+L'accesso ai dati avviene attraverso Spring Data JPA e Hibernate, che permettono di utilizzare le entità Java per rappresentare le informazioni persistenti.
 
-Interceptors: aggiungono automaticamente il token JWT all'header Authorization delle richieste HTTP, quando disponibile.
+La configurazione del progetto prevede l'aggiornamento automatico dello schema tramite Hibernate, attraverso la proprietà `spring.jpa.hibernate.ddl-auto=update`.
 
-La separazione tra componenti e servizi consente di mantenere il codice organizzato e facilita la manutenzione dell'interfaccia.
+## 4. Sicurezza e autenticazione JWT
 
-<h2>4. Autenticazione e sicurezza – JWT</h2>
+Per proteggere le funzionalità riservate è stato implementato un sistema di autenticazione basato su JSON Web Token (JWT).
 
-Per la gestione dell'autenticazione è stato implementato un sistema stateless basato su JSON Web Token (JWT).
+Il sistema utilizza Spring Security per la gestione degli accessi e JJWT per la generazione e la verifica dei token.
 
 Il processo di autenticazione si articola nelle seguenti fasi:
 
-L'utente inserisce username e password attraverso il modulo di Login.
+1. L'utente inserisce le proprie credenziali attraverso il frontend.
+2. Il frontend invia i dati al backend tramite l'endpoint di autenticazione.
+3. Il backend verifica le credenziali e, in caso di esito positivo, genera un token JWT.
+4. Il frontend utilizza il token nelle successive richieste verso le risorse protette.
+5. Il backend verifica la validità del token prima di consentire l'accesso alle funzionalità riservate.
 
-Il Frontend invia le credenziali al Backend tramite una richiesta HTTP.
+L'utilizzo dei token permette di gestire l'autenticazione senza mantenere una sessione applicativa tradizionale sul server.
 
-Il Backend verifica le credenziali attraverso il servizio di autenticazione.
+### 4.1 Protezione delle credenziali
 
-La password viene confrontata con il valore hash memorizzato nel database utilizzando BCrypt.
+Le password degli utenti vengono gestite attraverso un meccanismo di hashing con BCrypt, evitando di memorizzarle in chiaro nel database.
 
-In caso di autenticazione corretta, viene generato un JWT contenente l'identificativo dell'utente e il relativo ruolo.
+Le informazioni sensibili, come le credenziali del database e la chiave JWT, vengono configurate attraverso variabili d'ambiente e non devono essere inserite direttamente nel codice sorgente.
 
-Il token viene restituito al Frontend e utilizzato nelle successive richieste verso le risorse protette.
+## 5. Containerizzazione con Docker
 
-Il Backend verifica la firma e la scadenza del token attraverso un filtro personalizzato basato su OncePerRequestFilter.
+Per semplificare l'esecuzione e garantire un ambiente coerente tra le diverse macchine, il progetto è stato containerizzato utilizzando Docker.
 
-L'utilizzo di un'autenticazione stateless evita la necessità di mantenere sessioni applicative lato server.
+L'infrastruttura locale è composta da tre servizi indipendenti:
 
-<h3>4.1 Protezione delle password</h3>
+- Database MySQL.
+- Backend Spring Boot.
+- Frontend Angular distribuito tramite Nginx.
 
-Le password degli utenti non vengono memorizzate in chiaro nel database.
+Docker Compose coordina i servizi, gestisce la rete interna e definisce le dipendenze necessarie all'avvio dell'applicazione.
 
-Per la protezione delle credenziali viene utilizzato BCrypt, tramite l'interfaccia PasswordEncoder di Spring Security.
+### 5.1 Backend – Multi-stage build
 
-Durante la registrazione viene generato l'hash della password, mentre durante il login viene utilizzato il metodo matches() per verificarne la corrispondenza.
+Il Dockerfile del backend utilizza una strategia multi-stage.
 
-<h3>4.2 Autorizzazione basata sui ruoli</h3>
+**Build Stage**
 
-Il sistema distingue due ruoli:
+Viene utilizzata un'immagine Maven basata su Eclipse Temurin 21 per compilare il progetto Java e generare il file JAR.
 
-<b>USER</b>: utente registrato.
+**Runtime Stage**
 
-<b>ADMIN</b>:  amministratore della piattaforma.
+Il JAR generato viene copiato in un'immagine più leggera basata su Java 21 JRE. In questo modo, l'immagine finale non contiene gli strumenti di compilazione non necessari durante l'esecuzione.
 
-Le autorizzazioni vengono applicate anche lato Backend attraverso Spring Security, impedendo l'esecuzione di operazioni non consentite anche quando vengono inviate richieste direttamente alle API.
+### 5.2 Frontend – Multi-stage build
 
-<h2>5. Funzionalità applicative</h2>
+Anche il frontend utilizza una strategia multi-stage.
 
-<h3>5.1 GESTIONE DEGLI HACKATHON</h3>
+**Build Stage**
 
-La piattaforma permette agli utenti autenticati di consultare gli hackathon disponibili.
+Un'immagine Node.js 22 installa le dipendenze e compila l'applicazione Angular, generando i file statici di produzione.
 
-Gli amministratori dispongono inoltre delle seguenti funzionalità:
+**Runtime Stage**
 
-Creazione di nuovi hackathon.
+I file generati vengono copiati in un'immagine Nginx Alpine, che distribuisce l'applicazione tramite HTTP.
 
-Modifica del nome degli hackathon esistenti.
+Questa soluzione evita di includere nell'immagine finale Node.js e le dipendenze utilizzate esclusivamente durante la compilazione.
 
-Gestione delle informazioni e degli stati degli eventi.
+### 5.3 Nginx e comunicazione tra servizi
 
-La creazione di un hackathon prevede anche l'associazione automatica dell'utente amministratore come Organizer, senza richiedere al Frontend di specificarne manualmente l'identificativo.
+Nginx svolge due funzioni principali:
 
-<h3>5.2 Gestione dei team</h3>
+- Distribuisce i file statici dell'applicazione Angular.
+- Inoltra le richieste dirette agli endpoint `/api/` verso il servizio backend.
 
-Gli utenti con ruolo USER possono creare un nuovo team attraverso l'interfaccia Angular.
+Il backend viene raggiunto utilizzando il nome del servizio Docker `backend` sulla rete interna di Compose.
 
-Durante la creazione:
+Il frontend è esposto sulla porta 8080 della macchina locale, mentre il backend e il database non necessitano di un'esposizione diretta verso l'esterno.
 
-Il sistema genera un identificativo univoco per il team.
+### 5.4 Docker Compose
 
-Il Backend recupera automaticamente l'identità dell'utente dal JWT.
+La configurazione Docker Compose definisce tre servizi:
 
-Il creatore viene associato al team con il ruolo LEADER.
+| Servizio | Tecnologia | Funzione |
+|---|---|---|
+| `database` | MySQL 8 | Persistenza dei dati |
+| `backend` | Spring Boot / Java 21 | API REST e logica applicativa |
+| `frontend` | Angular / Nginx | Interfaccia web e proxy API |
 
-Vengono effettuati controlli per evitare la creazione di team con nomi duplicati e per impedire che un utente appartenga a più team.
+Per il database viene utilizzato un volume Docker denominato `mysql_data`, che consente di conservare i dati anche quando i container vengono arrestati o ricreati.
 
-<h3>5.3 GESTIONE DEGLI STATI</h3>
+È inoltre configurato un controllo di stato del database, utilizzato per verificare che MySQL sia pronto prima dell'avvio del backend.
 
-Gli hackathon prevedono differenti stati applicativi, rappresentati attraverso classi dedicate.
+## 6. Pipeline CI/CD con GitHub Actions
 
-Tra gli stati implementati sono presenti:
+Il ciclo di integrazione e distribuzione del software è automatizzato attraverso GitHub Actions.
 
-InIscrizioneState
+La pipeline viene attivata in seguito a un push o a una pull request verso il branch `main`.
 
-InCorsoState
+Il workflow è organizzato in tre job principali.
 
-InValutazioneState
+### 6.1 Build Backend
 
-ConclusoState
+Il job backend:
 
-Questa organizzazione permette di rappresentare le diverse fasi del ciclo di vita di un hackathon attraverso una gestione basata sullo stato dell'evento.
+1. Recupera il codice dal repository GitHub.
+2. Configura l'ambiente Java 21.
+3. Avvia un servizio MySQL temporaneo dedicato alla pipeline.
+4. Configura le variabili d'ambiente necessarie.
+5. Esegue `mvn clean verify` per compilare il backend ed eseguire le verifiche previste da Maven.
 
-<h2>6. Validazione e gestione degli errori</h2>
+### 6.2 Build Frontend
 
-La validazione dei dati viene effettuata principalmente lato Backend, attraverso le funzionalità di Spring Boot e Jakarta Validation.
+Il job frontend:
 
-Sono presenti controlli per verificare la correttezza dei dati ricevuti, impedire registrazioni duplicate e gestire le richieste non valide.
+1. Recupera il codice dal repository.
+2. Configura Node.js 22.
+3. Installa le dipendenze tramite npm.
+4. Esegue la build Angular attraverso `npm run build`.
 
-La gestione centralizzata delle eccezioni attraverso un componente RestControllerAdvice permette di restituire risposte HTTP coerenti con le diverse situazioni:
+### 6.3 Pubblicazione immagini Docker
 
-Codice HTTP
+Dopo il completamento positivo dei job backend e frontend, il job Docker viene eseguito sui push al branch `main`.
 
-Significato
+Le operazioni effettuate sono:
 
-400
+1. Accesso a GitHub Container Registry tramite il token automatico `GITHUB_TOKEN`.
+2. Build dell'immagine Docker del backend.
+3. Build dell'immagine Docker del frontend.
+4. Pubblicazione delle immagini su GHCR.
 
-Bad Request – dati mancanti o non validi
+Le immagini vengono pubblicate con due tag:
 
-401
+- `latest`, che identifica la versione più recente.
+- L'identificativo univoco del commit Git, che permette di risalire alla versione del codice utilizzata per generare l'immagine.
 
-Unauthorized – autenticazione mancante o non valida
+### 6.4 Diagramma della pipeline
 
-403
+```mermaid
+flowchart TD
+    A["Developer"] --> B["Push / Pull Request su GitHub"]
+    B --> C["GitHub Actions"]
+    C --> D["Build e Verify Backend"]
+    C --> E["Build Frontend"]
+    D --> F{"Job completati?"}
+    E --> F
+    F -->|"Sì, su push main"| G["Build immagini Docker"]
+    G --> H["GitHub Container Registry"]
+    H --> I["Immagine Backend"]
+    H --> J["Immagine Frontend"]
+    F -->|"No"| K["Pipeline fallita"]
+```
 
-Forbidden – operazione non autorizzata
+La pipeline automatizza quindi le attività di compilazione, verifica e pubblicazione delle immagini. La pubblicazione su GHCR non comporta automaticamente il deployment su un server pubblico: quest'ultimo richiede un'infrastruttura di esecuzione configurata separatamente.
 
-404
+## 7. Architettura di esecuzione e deployment
 
-Not Found – risorsa non trovata
+Attualmente HackHub dispone di un ambiente containerizzato funzionante in locale, avviabile tramite Docker Compose.
 
-409
+L'architettura permette di eseguire frontend, backend e database in container separati, mantenendo la comunicazione tra i servizi all'interno della rete Docker.
 
-Conflict – conflitto con lo stato dei dati
+La pipeline GitHub Actions permette inoltre di generare e pubblicare le immagini Docker su GitHub Container Registry.
 
-500
+### 7.1 Ambiente locale
 
-Internal Server Error – errore interno del server
+L'accesso all'applicazione avviene tramite browser all'indirizzo:
 
-<h2>7. Sicurezza delle API e protezione dei dati</h2>
+`http://localhost:8080`
 
-Durante lo sviluppo sono state considerate alcune delle principali vulnerabilità delle applicazioni web.
+Il browser comunica con Nginx, che distribuisce l'applicazione Angular e inoltra le richieste API al backend.
 
-<h3>7.1 SQL Injection</h3>
+### 7.2 Distribuzione delle immagini
 
-L'accesso ai dati viene gestito attraverso Spring Data JPA e i metodi derivati dei Repository, evitando la costruzione manuale di query SQL attraverso concatenazioni di stringhe.
+Le immagini Docker pubblicate su GHCR possono essere utilizzate per distribuire l'applicazione su un ambiente remoto compatibile con Docker.
 
-Sono state effettuate prove manuali con input contenenti caratteri e istruzioni tipiche di tentativi di SQL Injection.
+Questa organizzazione separa la fase di build e pubblicazione dalla fase di esecuzione, rendendo possibile una futura integrazione con un servizio di hosting o un server cloud.
 
-<h3>7.2 Cross-Site Scripting (XSS)</h3>
+## 8. Istruzioni di build e run – From Scratch
 
-Il Frontend utilizza l'interpolazione standard di Angular per visualizzare i dati dinamici, sfruttando i meccanismi di escaping automatico del framework.
+Questa sezione descrive come scaricare il progetto, configurare le variabili d'ambiente e avviare l'intera applicazione da zero.
 
-Sono state effettuate verifiche manuali utilizzando payload HTML e JavaScript nei campi di input e controllando il comportamento della loro visualizzazione nell'interfaccia.
+### 8.1 Prerequisiti
 
-<h3>7.3 CORS e gestione della comunicazione tramite proxy</h3>
+Prima di procedere, è necessario installare:
 
-Durante lo sviluppo locale, la comunicazione tra Frontend Angular e Backend Spring Boot viene gestita attraverso un proxy configurato nel file `proxy.conf.json`.
+- **Git:** per clonare il repository.
+- **Docker Desktop:** per eseguire i container.
+- **Docker Compose v2:** normalmente incluso in Docker Desktop.
 
-Il proxy intercetta le richieste dirette ai percorsi `/api/` e le inoltra al Backend, in esecuzione sulla porta 8080.
+### 8.2 Clonazione del repository
 
-I servizi Angular utilizzano indirizzi relativi, evitando così richieste cross-origin dirette dal browser.
+Aprire un terminale ed eseguire:
 
-Di conseguenza, la configurazione CORS è stata rimossa dal Backend per l'ambiente di sviluppo locale.
+```bash
+git clone URL_DEL_REPOSITORY
+```
 
-Il proxy non sostituisce i meccanismi di autenticazione e autorizzazione, che continuano a essere gestiti da Spring Security attraverso JWT e ruoli utente.
+Accedere alla cartella del progetto:
 
-<h3>7.4 Protezione degli endpoint</h3>
+```bash
+cd Hackhub
+```
 
-Le operazioni riservate vengono protette lato Backend attraverso regole di autorizzazione basate sui ruoli, oltre alla verifica dell'autenticazione JWT.
+### 8.3 Configurazione delle variabili d'ambiente
 
-<h2>8. Persistenza dei dati – MySQL</h2>
+Nella cartella principale del progetto deve essere creato un file denominato `.env`.
 
-Per la persistenza dei dati viene utilizzato MySQL, un database relazionale.
+Il file contiene le credenziali del database e la chiave utilizzata per la firma dei token JWT.
 
-L'interazione tra applicazione Java e database è gestita attraverso Spring Data JPA e Hibernate, che permettono di mappare le entità Java sulle corrispondenti tabelle relazionali.
+Esempio della struttura:
 
-La configurazione del progetto utilizza Hibernate per la gestione dello schema e Spring Data JPA per le operazioni di lettura e scrittura.
+```dotenv
+MYSQL_DATABASE=hackhub_db
+MYSQL_USER=hackhub_user
+MYSQL_PASSWORD=inserire_password
+MYSQL_ROOT_PASSWORD=inserire_password_root
+JWT_SECRET_BASE64=inserire_chiave_base64
+```
 
-Durante l'inizializzazione dell'applicazione vengono inoltre creati alcuni dati dimostrativi, tra cui utenti e hackathon, qualora le rispettive tabelle risultino vuote.
+I valori devono essere sostituiti con credenziali valide.
 
-<h2>9. Configurazione e avvio del progetto</h2>
+La chiave JWT deve essere una stringa Base64 adeguata all'algoritmo crittografico utilizzato dall'applicazione.
 
-<h3>9.1 Prerequisiti</h3>
+**Importante:** il file `.env` contiene informazioni sensibili e deve rimanere escluso dal repository Git. Non deve essere pubblicato su GitHub.
 
-Per eseguire HackHub in ambiente locale sono necessari:
+### 8.4 Build e avvio con Docker Compose
 
-Java 21 o versione compatibile.
+Dalla cartella principale del progetto, eseguire:
 
-Maven.
+```bash
+docker compose up --build -d
+```
 
-Node.js e npm.
+Il comando:
 
-MySQL Server.
+- Costruisce l'immagine del backend.
+- Costruisce l'immagine del frontend.
+- Avvia il database MySQL.
+- Avvia il backend dopo che il database risulta disponibile.
+- Avvia il frontend tramite Nginx.
 
-IntelliJ IDEA o un IDE equivalente.
+### 8.5 Verifica dei container
 
-<h3>9.2 Configurazione del database</h3>
+Per controllare lo stato dei servizi:
 
-Creare il database MySQL:
+```bash
+docker compose ps
+```
 
-CREATE DATABASE hackhub_db;
+Per visualizzare i log:
 
-<h3>9.3 Configurazione delle variabili d'ambiente</h3>
+```bash
+docker compose logs -f
+```
 
-Il Backend utilizza le seguenti variabili d'ambiente:
+Per visualizzare esclusivamente i log del backend:
 
-DB_USERNAME=nome_utente_mysql
-DB_PASSWORD=password_mysql
-JWT_SECRET_BASE64=chiave_segreta_base64
+```bash
+docker compose logs -f backend
+```
 
-Queste variabili devono essere configurate nell'ambiente di esecuzione del Backend.
+### 8.6 Accesso all'applicazione
 
-<h3>9.4 Avvio del Backend</h3>
+Una volta completato l'avvio, aprire il browser e collegarsi a:
 
-Dalla cartella contenente il file pom.xml eseguire:
+**http://localhost:8080**
 
+L'interfaccia web di HackHub sarà disponibile e potrà comunicare con il backend attraverso il proxy Nginx.
+
+### 8.7 Arresto dell'applicazione
+
+Per arrestare i servizi ed eliminare i container:
+
+```bash
+docker compose down
+```
+
+Il volume MySQL non viene eliminato e i dati persistono.
+
+Per ricostruire le immagini dopo eventuali modifiche al codice:
+
+```bash
+docker compose up --build -d
+```
+
+**Attenzione:** il comando `docker compose down -v` elimina anche i volumi e può comportare la perdita dei dati del database. Non utilizzarlo se si desidera conservare le informazioni salvate.
+
+## 9. Configurazione per lo sviluppo locale senza Docker
+
+È possibile eseguire separatamente frontend e backend per attività di sviluppo e debug.
+
+### 9.1 Backend
+
+Prerequisiti:
+- Java 21.
+- Maven.
+- Un'istanza MySQL 8 attiva.
+
+È necessario configurare le variabili d'ambiente richieste dal file `application.properties`:
+
+```text
+DB_URL
+DB_USERNAME
+DB_PASSWORD
+JWT_SECRET_BASE64
+```
+
+Dalla cartella principale del progetto eseguire:
+
+```bash
 mvn spring-boot:run
+```
 
-Il Backend sarà disponibile all'indirizzo:
+Il backend sarà disponibile sulla porta 8080, salvo diversa configurazione.
 
-http://localhost:8080
+### 9.2 Frontend
 
-<h3>9.5 Avvio del Frontend</h3>
+Prerequisiti:
+- Node.js 22.
+- npm.
 
-Dalla cartella hackhub-frontend eseguire:
+Entrare nella cartella frontend:
 
+```bash
+cd hackhub-frontend
+```
+
+Installare le dipendenze:
+
+```bash
 npm install
+```
+
+Avviare il server di sviluppo Angular:
+
+```bash
 npx ng serve
+```
 
-Il Frontend sarà disponibile all'indirizzo:
+L'applicazione frontend sarà disponibile all'indirizzo indicato dal server Angular.
 
-http://localhost:4200
+## 10. Struttura del progetto
 
-<h2>10. Account dimostrativi</h2>
+La struttura principale del repository è organizzata nel seguente modo:
 
-All'avvio dell'applicazione, se il database non contiene utenti, vengono inseriti automaticamente alcuni account dimostrativi.
+```text
+Hackhub/
+│
+├── .github/
+│   └── workflows/
+│       └── ci.yml
+│
+├── src/
+│   └── main/
+│       └── resources/
+│           └── application.properties
+│
+├── hackhub-frontend/
+│   ├── src/
+│   ├── Dockerfile
+│   ├── nginx.conf
+│   └── package.json
+│
+├── Dockerfile
+├── docker-compose.yml
+├── pom.xml
+├── README.md
+├── .gitignore
+└── .env
+```
 
-Tra questi è presente un account ADMIN e diversi account USER.
+Il backend si trova nella cartella principale del repository, mentre il frontend è organizzato in una directory indipendente.
 
-Le credenziali degli account dimostrativi utilizzano la password:
+La cartella `.github/workflows` contiene la configurazione della pipeline automatizzata.
 
-password123
+## 11. Diagramma del deployment locale
 
-Queste credenziali sono destinate esclusivamente alla dimostrazione e alla verifica delle funzionalità del progetto.
+Il seguente diagramma rappresenta l'ambiente di esecuzione configurato tramite Docker Compose.
 
-<h2>11. Conclusioni</h2>
+```mermaid
+flowchart TD
+    U["Utente"] --> B["Browser"]
+    B -->|"HTTP :8080"| N["Container Frontend - Nginx"]
+    N -->|"File statici"| A["Angular SPA"]
+    A -->|"Richieste /api"| N
+    N -->|"Proxy HTTP"| BE["Container Backend - Spring Boot"]
+    BE -->|"Connessione MySQL"| DB[("Container Database - MySQL 8")]
+    DB --- V[("Volume persistente mysql_data")]
+```
 
-HackHub rappresenta un progetto full-stack sviluppato con l'obiettivo di applicare concretamente le principali tecnologie utilizzate nello sviluppo di applicazioni web moderne.
+## 12. Conclusioni
 
-La separazione tra Frontend e Backend, l'utilizzo di API REST, la persistenza relazionale, l'autenticazione JWT e la gestione delle autorizzazioni permettono di realizzare una piattaforma organizzata e modulare.
+HackHub rappresenta un'applicazione full-stack sviluppata attraverso tecnologie moderne e strumenti utilizzati nello sviluppo software professionale.
 
-Particolare attenzione è stata dedicata alla sicurezza delle credenziali, alla protezione degli endpoint e alla validazione dei dati.
+L'adozione di Angular per il frontend e Spring Boot per il backend permette di mantenere una netta separazione tra interfaccia utente e logica applicativa.
 
-Il progetto costituisce una base applicativa dimostrativa sulla quale potranno essere introdotte ulteriori funzionalità e attività di miglioramento.
+L'utilizzo di MySQL e Spring Data JPA garantisce una gestione relazionale dei dati, mentre Spring Security e JWT permettono di proteggere le funzionalità riservate.
+
+La containerizzazione tramite Docker e Docker Compose rende l'applicazione portabile e semplifica l'avvio dell'intero sistema.
+
+Infine, GitHub Actions automatizza la compilazione e le verifiche del progetto, oltre alla pubblicazione delle immagini Docker su GitHub Container Registry.
+
+L'architettura realizzata costituisce una base modulare ed estendibile, predisposta per una futura distribuzione su infrastrutture cloud e per eventuali evoluzioni in termini di scalabilità e orchestrazione dei container.
