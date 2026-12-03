@@ -316,11 +316,15 @@ cd Hackhub
 
 ### 8.3 Configurazione delle variabili d'ambiente
 
-Nella cartella principale del progetto deve essere creato un file denominato `.env`.
+Per configurare le variabili d'ambiente è disponibile il file `.env.example`, presente nella cartella principale del progetto.
 
-Il file contiene le credenziali del database e la chiave utilizzata per la firma dei token JWT.
+Creare una copia del file e rinominarla `.env`:
 
-Esempio della struttura:
+```bash
+cp .env.example .env
+```
+
+Aprire il file `.env` e sostituire i valori segnaposto con le proprie credenziali:
 
 ```dotenv
 MYSQL_DATABASE=hackhub_db
@@ -330,11 +334,17 @@ MYSQL_ROOT_PASSWORD=inserire_password_root
 JWT_SECRET_BASE64=inserire_chiave_base64
 ```
 
-I valori devono essere sostituiti con credenziali valide.
+Le variabili utilizzate sono:
 
-La chiave JWT deve essere una stringa Base64 adeguata all'algoritmo crittografico utilizzato dall'applicazione.
+- `MYSQL_DATABASE`: nome del database MySQL.
+- `MYSQL_USER`: utente del database.
+- `MYSQL_PASSWORD`: password dell'utente MySQL.
+- `MYSQL_ROOT_PASSWORD`: password dell'utente root MySQL.
+- `JWT_SECRET_BASE64`: chiave segreta Base64 utilizzata per firmare i token JWT.
 
-**Importante:** il file `.env` contiene informazioni sensibili e deve rimanere escluso dal repository Git. Non deve essere pubblicato su GitHub.
+La chiave JWT deve essere una stringa Base64 valida e adeguata all'algoritmo crittografico utilizzato dall'applicazione.
+
+**Importante:** il file `.env` contiene informazioni sensibili e deve rimanere escluso dal repository Git tramite `.gitignore`. Il file `.env.example`, invece, può essere condiviso perché contiene solamente valori segnaposto.
 
 ### 8.4 Build e avvio con Docker Compose
 
@@ -479,7 +489,9 @@ Hackhub/
 ├── pom.xml
 ├── README.md
 ├── .gitignore
+├── .env.example
 └── .env
+
 ```
 
 Il backend si trova nella cartella principale del repository, mentre il frontend è organizzato in una directory indipendente.
